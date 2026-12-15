@@ -1,5 +1,7 @@
 # whatsapp-mcp – Umsetzungsplan
 
+> **Ausführbare Einzelpläne für Agents: [`docs/plans/`](plans/README.md).** Dieses Dokument ist der Überblick mit Begründungen; bei Widersprüchen gelten die Einzelpläne.
+
 Fork von [toloco/whasapo](https://github.com/toloco/whasapo) (MIT, Go, whatsmeow + mcp-go, SQLite).
 Stand Upstream: v0.7.0, 7 Tools, `cmd/whasapo/main.go` (744 Zeilen) + `whatsapp/client.go` (920 Zeilen).
 
