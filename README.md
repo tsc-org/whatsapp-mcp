@@ -1,19 +1,21 @@
-# Whasapo
+# whatsapp-mcp
 
 WhatsApp MCP server. Send and read WhatsApp messages from any AI assistant that supports [MCP](https://modelcontextprotocol.io/) — Claude desktop, Claude Code, OpenClaw, and more.
+
+> Fork of [toloco/whasapo](https://github.com/toloco/whasapo). Not affiliated with [lharries/whatsapp-mcp](https://github.com/lharries/whatsapp-mcp) (a separate Python project). Upgrading from whasapo? Your session in `~/.whasapo` is copied to `~/.wamcp` automatically on first start, no re-pairing needed.
 
 ## Install
 
 **macOS / Linux:**
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/toloco/whasapo/main/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/tsc-org/whatsapp-mcp/main/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-irm https://raw.githubusercontent.com/toloco/whasapo/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/tsc-org/whatsapp-mcp/main/install.ps1 | iex
 ```
 
 This will:
@@ -33,7 +35,7 @@ The installer configures this automatically. If you need to do it manually, add 
 {
   "mcpServers": {
     "whatsapp": {
-      "command": "~/.whasapo/whasapo",
+      "command": "~/.wamcp/wamcp",
       "args": ["serve"]
     }
   }
@@ -47,7 +49,7 @@ Restart Claude Desktop. The WhatsApp tools will be available immediately.
 Add the MCP server to your project or global settings:
 
 ```bash
-claude mcp add whatsapp ~/.whasapo/whasapo serve
+claude mcp add whatsapp ~/.wamcp/wamcp serve
 ```
 
 Or add to `~/.claude/settings.json`:
@@ -56,7 +58,7 @@ Or add to `~/.claude/settings.json`:
 {
   "mcpServers": {
     "whatsapp": {
-      "command": "~/.whasapo/whasapo",
+      "command": "~/.wamcp/wamcp",
       "args": ["serve"]
     }
   }
@@ -68,7 +70,7 @@ Or add to `~/.claude/settings.json`:
 In OpenClaw settings, add a new MCP server:
 
 - **Name:** whatsapp
-- **Command:** `~/.whasapo/whasapo`
+- **Command:** `~/.wamcp/wamcp`
 - **Arguments:** `serve`
 
 Or add to your OpenClaw config file:
@@ -77,7 +79,7 @@ Or add to your OpenClaw config file:
 {
   "mcpServers": {
     "whatsapp": {
-      "command": "~/.whasapo/whasapo",
+      "command": "~/.wamcp/wamcp",
       "args": ["serve"]
     }
   }
@@ -86,10 +88,10 @@ Or add to your OpenClaw config file:
 
 ### Any MCP-compatible client
 
-Whasapo is a standard MCP server using stdio transport. Point any MCP client at:
+whatsapp-mcp is a standard MCP server using stdio transport. Point any MCP client at:
 
 ```
-command: ~/.whasapo/whasapo
+command: ~/.wamcp/wamcp
 args: serve
 ```
 
@@ -116,12 +118,12 @@ Ask your AI assistant things like:
 ## Commands
 
 ```
-whasapo pair        Link your WhatsApp account (QR code)
-whasapo serve       Start the MCP server (your AI app does this automatically)
-whasapo status      Check if everything is working
-whasapo update      Update to the latest version
-whasapo uninstall   Remove whasapo completely
-whasapo version     Print version
+wamcp pair        Link your WhatsApp account (QR code)
+wamcp serve       Start the MCP server (your AI app does this automatically)
+wamcp status      Check if everything is working
+wamcp update      Update to the latest version
+wamcp uninstall   Remove wamcp completely
+wamcp version     Print version
 ```
 
 ## Troubleshooting
@@ -132,13 +134,13 @@ Restart the app after installing.
 **"Can't be opened because Apple cannot check it for malicious software"**
 Run this, then try again:
 ```bash
-xattr -d com.apple.quarantine ~/.whasapo/whasapo
+xattr -d com.apple.quarantine ~/.wamcp/wamcp
 ```
 
 **"Connection failed" or "not paired"**
 Your WhatsApp link may have expired. Re-pair:
 ```bash
-whasapo pair
+wamcp pair
 ```
 
 **"No messages found"**
@@ -147,12 +149,12 @@ Messages from before the first install won't appear. Once installed, messages ar
 ## Uninstall
 
 ```bash
-whasapo uninstall
+wamcp uninstall
 ```
 
 Or remotely:
 ```bash
-curl -sSL https://raw.githubusercontent.com/toloco/whasapo/main/install.sh | bash -s -- --uninstall
+curl -sSL https://raw.githubusercontent.com/tsc-org/whatsapp-mcp/main/install.sh | bash -s -- --uninstall
 ```
 
 ## Build from source
@@ -160,13 +162,13 @@ curl -sSL https://raw.githubusercontent.com/toloco/whasapo/main/install.sh | bas
 Requires Go 1.23+.
 
 ```bash
-make build          # build for your machine → bin/whasapo
-make release        # macOS universal binary → dist/whasapo-VERSION-macos.zip
-make release-all    # all platforms → dist/whasapo-VERSION-{macos,linux,windows}.*
+make build          # build for your machine → bin/wamcp
+make release        # macOS universal binary → dist/wamcp-VERSION-macos.zip
+make release-all    # all platforms → dist/wamcp-VERSION-{macos,linux,windows}.*
 ```
 
 ## How it works
 
-Whasapo is an [MCP server](https://modelcontextprotocol.io/) that connects to WhatsApp using the [whatsmeow](https://github.com/tulir/whatsmeow) library — the same protocol the official WhatsApp apps use.
+whatsapp-mcp is an [MCP server](https://modelcontextprotocol.io/) that connects to WhatsApp using the [whatsmeow](https://github.com/tulir/whatsmeow) library — the same protocol the official WhatsApp apps use.
 
-Your WhatsApp session is stored locally in `~/.whasapo/session.db`. Messages are persisted in SQLite so they survive restarts. No data is sent to any third-party server.
+Your WhatsApp session is stored locally in `~/.wamcp/session.db`. Messages are persisted in SQLite so they survive restarts. No data is sent to any third-party server.

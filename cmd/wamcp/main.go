@@ -28,10 +28,10 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/toloco/whasapo/whatsapp"
+	"github.com/tsc-org/whatsapp-mcp/whatsapp"
 )
 
-const repoAPI = "https://api.github.com/repos/toloco/whasapo/releases/latest"
+const repoAPI = "https://api.github.com/repos/tsc-org/whatsapp-mcp/releases/latest"
 
 var version = "dev"
 
@@ -55,7 +55,7 @@ func main() {
 	case "uninstall":
 		cmdUninstall()
 	case "version", "--version", "-v":
-		fmt.Printf("whasapo %s\n", version)
+		fmt.Printf("wamcp %s\n", version)
 	case "help", "--help", "-h":
 		printUsage()
 	default:
@@ -66,18 +66,18 @@ func main() {
 }
 
 func printUsage() {
-	fmt.Fprintf(os.Stderr, `whasapo — WhatsApp MCP server for Claude
+	fmt.Fprintf(os.Stderr, `wamcp — WhatsApp MCP server for Claude
 
 Usage:
-  whasapo pair        Link your WhatsApp account (scan QR code)
-  whasapo serve       Start the MCP server (used by Claude)
-  whasapo status      Check connection status
-  whasapo update      Update to the latest version
-  whasapo uninstall   Remove whasapo and clean up
-  whasapo version     Print version
+  wamcp pair        Link your WhatsApp account (scan QR code)
+  wamcp serve       Start the MCP server (used by Claude)
+  wamcp status      Check connection status
+  wamcp update      Update to the latest version
+  wamcp uninstall   Remove wamcp and clean up
+  wamcp version     Print version
 
 Environment:
-  WHASAPO_DB          Path to session database (default: ~/.whasapo/session.db)
+  WAMCP_DB          Path to session database (default: ~/.wamcp/session.db)
 `)
 }
 
@@ -88,7 +88,7 @@ func cmdPair() {
 	fmt.Println("\n\033[1m📱 WhatsApp Pairing\033[0m")
 	fmt.Println()
 
-	store.SetOSInfo("Whasapo", [3]uint32{0, 1, 0})
+	store.SetOSInfo("whatsapp-mcp", [3]uint32{0, 1, 0})
 
 	container, err := sqlstore.New(context.Background(), "sqlite",
 		fmt.Sprintf("file:%s?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)", dbPath),
@@ -204,36 +204,36 @@ func cmdServe() {
 	var err error
 	wa, err = whatsapp.NewClient(dbPath)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "whasapo: failed to start: %v\n", err)
+		fmt.Fprintf(os.Stderr, "wamcp: failed to start: %v\n", err)
 		os.Exit(1)
 	}
 
 	if !wa.IsPaired() {
-		fmt.Fprintf(os.Stderr, "whasapo: not paired yet — run 'whasapo pair' first\n")
+		fmt.Fprintf(os.Stderr, "wamcp: not paired yet — run 'wamcp pair' first\n")
 		os.Exit(1)
 	}
 
-	fmt.Fprintf(os.Stderr, "whasapo: connecting to WhatsApp...\n")
+	fmt.Fprintf(os.Stderr, "wamcp: connecting to WhatsApp...\n")
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	if err := wa.Connect(ctx); err != nil {
 		cancel()
-		fmt.Fprintf(os.Stderr, "whasapo: connection failed: %v\n", err)
-		fmt.Fprintf(os.Stderr, "whasapo: try running 'whasapo pair' to re-link your account\n")
+		fmt.Fprintf(os.Stderr, "wamcp: connection failed: %v\n", err)
+		fmt.Fprintf(os.Stderr, "wamcp: try running 'wamcp pair' to re-link your account\n")
 		os.Exit(1)
 	}
 	cancel()
-	fmt.Fprintf(os.Stderr, "whasapo: connected\n")
+	fmt.Fprintf(os.Stderr, "wamcp: connected\n")
 	defer wa.Disconnect()
 
 	// Check for updates in background
 	go func() {
 		if latest, newer := checkForUpdate(); newer {
-			fmt.Fprintf(os.Stderr, "whasapo: update available (%s → %s), run 'whasapo update'\n", version, latest)
+			fmt.Fprintf(os.Stderr, "wamcp: update available (%s → %s), run 'wamcp update'\n", version, latest)
 		}
 	}()
 
 	s := server.NewMCPServer(
-		"whasapo",
+		"wamcp",
 		version,
 		server.WithToolCapabilities(false),
 	)
@@ -315,13 +315,13 @@ func cmdServe() {
 		c := make(chan os.Signal, 1)
 		signal.Notify(c, os.Interrupt, syscall.SIGTERM)
 		<-c
-		fmt.Fprintf(os.Stderr, "whasapo: shutting down...\n")
+		fmt.Fprintf(os.Stderr, "wamcp: shutting down...\n")
 		wa.Disconnect()
 		os.Exit(0)
 	}()
 
 	if err := server.ServeStdio(s); err != nil {
-		fmt.Fprintf(os.Stderr, "whasapo: server error: %v\n", err)
+		fmt.Fprintf(os.Stderr, "wamcp: server error: %v\n", err)
 		wa.Disconnect()
 		os.Exit(1)
 	}
@@ -346,7 +346,7 @@ func cmdStatus() {
 
 	if !client.IsPaired() {
 		fmt.Println("Status: not paired")
-		fmt.Println("Run: whasapo pair")
+		fmt.Println("Run: wamcp pair")
 		os.Exit(1)
 	}
 
@@ -357,7 +357,7 @@ func cmdStatus() {
 	defer cancel()
 	if err := client.Connect(ctx); err != nil {
 		fmt.Printf("Connection: failed (%v)\n", err)
-		fmt.Println("Try running: whasapo pair")
+		fmt.Println("Try running: wamcp pair")
 		client.Disconnect()
 		os.Exit(1)
 	}
@@ -371,7 +371,7 @@ func cmdUninstall() {
 	dataDir := dataDir()
 	configFile := claudeConfigPath()
 
-	fmt.Println("=== Uninstall Whasapo ===")
+	fmt.Println("=== Uninstall whatsapp-mcp ===")
 	fmt.Println()
 
 	// Remove session data
@@ -625,7 +625,7 @@ func cmdUpdate() {
 
 	var newBinary []byte
 	for _, f := range zr.File {
-		if f.Name == "whasapo" {
+		if f.Name == "wamcp" {
 			rc, err := f.Open()
 			if err != nil {
 				fatal("Failed to extract: %v", err)
@@ -674,26 +674,36 @@ func cmdUpdate() {
 // --- helpers ---
 
 func getDBPath() string {
-	if v := os.Getenv("WHASAPO_DB"); v != "" {
+	if v := os.Getenv("WAMCP_DB"); v != "" {
 		return v
 	}
 	dir := dataDir()
+	if migrated, err := migrateLegacyData(legacyDataDir(), dir); err != nil {
+		fmt.Fprintf(os.Stderr, "wamcp: could not migrate data from %s: %v\n", legacyDataDir(), err)
+	} else if migrated {
+		fmt.Fprintf(os.Stderr, "wamcp: migrated session from %s\n", legacyDataDir())
+	}
 	os.MkdirAll(dir, 0700)
-	return filepath.Join(dir, "session.db")
+	return filepath.Join(dir, sessionDBName)
 }
 
 // dataDir returns the platform-specific data directory.
 func dataDir() string {
+	return platformDataDir("wamcp")
+}
+
+// platformDataDir returns the per-OS data directory for the given app name.
+func platformDataDir(name string) string {
 	switch runtime.GOOS {
 	case "windows":
 		if d := os.Getenv("LOCALAPPDATA"); d != "" {
-			return filepath.Join(d, "whasapo")
+			return filepath.Join(d, name)
 		}
 		home, _ := os.UserHomeDir()
-		return filepath.Join(home, "AppData", "Local", "whasapo")
+		return filepath.Join(home, "AppData", "Local", name)
 	default: // macOS, Linux
 		home, _ := os.UserHomeDir()
-		return filepath.Join(home, ".whasapo")
+		return filepath.Join(home, "."+name)
 	}
 }
 

@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	_ "modernc.org/sqlite"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
 	"google.golang.org/protobuf/proto"
+	_ "modernc.org/sqlite"
 )
 
 // --- extractTextAndMedia tests ---

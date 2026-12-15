@@ -1,4 +1,4 @@
-module github.com/toloco/whasapo
+module github.com/tsc-org/whatsapp-mcp
 
 go 1.25.0
 

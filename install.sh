@@ -1,15 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
-# Whasapo installer — macOS and Linux
+# whatsapp-mcp installer — macOS and Linux
 # Usage:
-#   curl -sSL https://raw.githubusercontent.com/toloco/whasapo/main/install.sh | bash
+#   curl -sSL https://raw.githubusercontent.com/tsc-org/whatsapp-mcp/main/install.sh | bash
 #   ./install.sh                  (local install)
-#   ./install.sh --uninstall      (remove whasapo)
+#   ./install.sh --uninstall      (remove wamcp)
 
-REPO="toloco/whasapo"
-INSTALL_DIR="$HOME/.whasapo"
-BINARY="$INSTALL_DIR/whasapo"
+REPO="tsc-org/whatsapp-mcp"
+INSTALL_DIR="$HOME/.wamcp"
+BINARY="$INSTALL_DIR/wamcp"
 
 # Detect OS and architecture
 OS="$(uname -s)"
@@ -50,21 +50,21 @@ error() { echo -e "${RED}Error: $*${NC}" >&2; }
 # --- Uninstall ---
 
 if [ "${1:-}" = "--uninstall" ]; then
-    info "=== Uninstalling Whasapo ==="
+    info "=== Uninstalling whatsapp-mcp ==="
     echo ""
 
     # Remove symlinks
     for dir in /usr/local/bin "$HOME/.local/bin"; do
-        if [ -L "$dir/whasapo" ]; then
-            rm -f "$dir/whasapo"
-            echo "Removed $dir/whasapo"
+        if [ -L "$dir/wamcp" ]; then
+            rm -f "$dir/wamcp"
+            echo "Removed $dir/wamcp"
         fi
     done
 
     if [ -d "$INSTALL_DIR" ]; then
         if [ -f "$INSTALL_DIR/session.db" ]; then
-            warn "Backing up session to $HOME/.whasapo.session.db.bak"
-            cp "$INSTALL_DIR/session.db" "$HOME/.whasapo.session.db.bak"
+            warn "Backing up session to $HOME/.wamcp.session.db.bak"
+            cp "$INSTALL_DIR/session.db" "$HOME/.wamcp.session.db.bak"
         fi
         rm -rf "$INSTALL_DIR"
         ok "Removed $INSTALL_DIR"
@@ -96,7 +96,7 @@ fi
 # --- Install ---
 
 echo ""
-info "📱 Whasapo Installer"
+info "📱 whatsapp-mcp Installer"
 info "   WhatsApp integration for Claude"
 echo "   Platform: $PLATFORM ($ARCH)"
 echo ""
@@ -126,8 +126,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo
 LOCAL_BIN=""
 if [ "$IS_PIPED" = "0" ]; then
     for dir in "$SCRIPT_DIR" "$SCRIPT_DIR/bin" "$SCRIPT_DIR/dist"; do
-        if [ -f "$dir/whasapo" ] 2>/dev/null; then
-            LOCAL_BIN="$dir/whasapo"
+        if [ -f "$dir/wamcp" ] 2>/dev/null; then
+            LOCAL_BIN="$dir/wamcp"
             break
         fi
     done
@@ -161,19 +161,19 @@ else
     TEMP_DIR=$(mktemp -d)
 
     echo "  Downloading from: $DOWNLOAD_URL"
-    curl -sSL "$DOWNLOAD_URL" -o "$TEMP_DIR/whasapo-archive"
+    curl -sSL "$DOWNLOAD_URL" -o "$TEMP_DIR/wamcp-archive"
 
     echo "  Extracting..."
     if echo "$DOWNLOAD_URL" | grep -q '\.zip$'; then
-        unzip -qo "$TEMP_DIR/whasapo-archive" -d "$TEMP_DIR"
+        unzip -qo "$TEMP_DIR/wamcp-archive" -d "$TEMP_DIR"
     else
-        tar xzf "$TEMP_DIR/whasapo-archive" -C "$TEMP_DIR"
+        tar xzf "$TEMP_DIR/wamcp-archive" -C "$TEMP_DIR"
     fi
 
-    if [ -f "$TEMP_DIR/whasapo" ]; then
-        cat "$TEMP_DIR/whasapo" > "$BINARY"
+    if [ -f "$TEMP_DIR/wamcp" ]; then
+        cat "$TEMP_DIR/wamcp" > "$BINARY"
     else
-        error "Archive doesn't contain whasapo binary."
+        error "Archive doesn't contain wamcp binary."
         rm -rf "$TEMP_DIR"
         exit 1
     fi
@@ -194,13 +194,13 @@ ok "✅ Binary installed to $BINARY"
 # Add to PATH via symlink
 LINK_DIR="/usr/local/bin"
 if [ -d "$LINK_DIR" ] && [ -w "$LINK_DIR" ]; then
-    ln -sf "$BINARY" "$LINK_DIR/whasapo"
-    echo "  Linked to $LINK_DIR/whasapo"
+    ln -sf "$BINARY" "$LINK_DIR/wamcp"
+    echo "  Linked to $LINK_DIR/wamcp"
 else
     LINK_DIR="$HOME/.local/bin"
     mkdir -p "$LINK_DIR"
-    ln -sf "$BINARY" "$LINK_DIR/whasapo"
-    echo "  Linked to $LINK_DIR/whasapo"
+    ln -sf "$BINARY" "$LINK_DIR/wamcp"
+    echo "  Linked to $LINK_DIR/wamcp"
     if ! echo "$PATH" | tr ':' '\n' | grep -q "$LINK_DIR"; then
         warn "  Add this to your shell profile: export PATH=\"$LINK_DIR:\$PATH\""
     fi
@@ -266,7 +266,7 @@ INSTALL_COMPLETE=1
 echo ""
 echo ""
 ok "🎉 ========================================="
-ok "   Whasapo installed successfully!"
+ok "   whatsapp-mcp installed successfully!"
 ok "   ========================================="
 echo ""
 echo "  Restart the Claude desktop app, then try asking:"
@@ -275,8 +275,8 @@ echo "    💬 \"Show me my recent WhatsApp messages\""
 echo "    📤 \"Send a WhatsApp message to Mom saying hi\""
 echo ""
 echo "  Commands:"
-echo "    whasapo status      Check connection"
-echo "    whasapo pair        Re-link WhatsApp"
-echo "    whasapo update      Update to latest version"
-echo "    whasapo --help      All commands"
+echo "    wamcp status      Check connection"
+echo "    wamcp pair        Re-link WhatsApp"
+echo "    wamcp update      Update to latest version"
+echo "    wamcp --help      All commands"
 echo ""

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Fork** — project forked from toloco/whasapo as `tsc-org/whatsapp-mcp`; binary renamed to `wamcp`.
+- **Data migration** — `~/.whasapo/session.db` (incl. WAL files) is copied to `~/.wamcp` on first start. Env var is now `WAMCP_DB`.
+
 ## v0.7.0
 
 - **History sync** — past messages are loaded automatically on connect. No more empty inbox.

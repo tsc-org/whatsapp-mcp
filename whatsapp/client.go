@@ -12,7 +12,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	_ "modernc.org/sqlite"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/proto/waHistorySync"
@@ -22,6 +21,7 @@ import (
 	"go.mau.fi/whatsmeow/types/events"
 	waLog "go.mau.fi/whatsmeow/util/log"
 	"google.golang.org/protobuf/proto"
+	_ "modernc.org/sqlite"
 )
 
 // StoredMessage holds a message.
@@ -55,7 +55,7 @@ type ChatDetail struct {
 	Topic        string            `json:"topic,omitempty"`
 	Participants []ParticipantInfo `json:"participants,omitempty"`
 	CreatedAt    string            `json:"created_at,omitempty"`
-	MessageCount int              `json:"message_count"`
+	MessageCount int               `json:"message_count"`
 }
 
 // ParticipantInfo holds group participant info.
@@ -67,9 +67,9 @@ type ParticipantInfo struct {
 
 // Client wraps whatsmeow with persistent message storage.
 type Client struct {
-	WM        *whatsmeow.Client
-	Container *sqlstore.Container
-	db        *sql.DB
+	WM           *whatsmeow.Client
+	Container    *sqlstore.Container
+	db           *sql.DB
 	firstConn    chan struct{} // closed on first successful connection
 	ready        atomic.Bool
 	loggedOut    atomic.Bool
@@ -83,7 +83,7 @@ const dsn = "file:%s?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=b
 
 // NewClient creates the WhatsApp client with a SQLite session store.
 func NewClient(dbPath string) (*Client, error) {
-	store.SetOSInfo("Whasapo MCP", [3]uint32{0, 1, 0})
+	store.SetOSInfo("whatsapp-mcp", [3]uint32{0, 1, 0})
 
 	connStr := fmt.Sprintf(dsn, dbPath)
 
@@ -200,14 +200,14 @@ func (c *Client) IsLoggedOut() bool {
 // Returns empty string if connected.
 func (c *Client) ConnectionError() string {
 	if c.loggedOut.Load() {
-		return "WhatsApp session expired. Run 'whasapo pair' to re-link your account."
+		return "WhatsApp session expired. Run 'wamcp pair' to re-link your account."
 	}
 	if !c.ready.Load() {
 		ts := c.disconnectAt.Load()
 		if ts > 0 {
 			since := time.Since(time.Unix(ts, 0))
 			if since > 30*time.Second {
-				return "WhatsApp connection lost. Check your internet connection or run 'whasapo pair' to re-link."
+				return "WhatsApp connection lost. Check your internet connection or run 'wamcp pair' to re-link."
 			}
 		}
 		return "WhatsApp is reconnecting. Try again in a few seconds."
@@ -224,7 +224,7 @@ func (c *Client) eventHandler(evt interface{}) {
 			select {
 			case <-c.firstConn:
 				// Already connected before — this is a reconnection
-				fmt.Fprintf(os.Stderr, "whasapo: reconnected\n")
+				fmt.Fprintf(os.Stderr, "wamcp: reconnected\n")
 			default:
 				// First connection
 				close(c.firstConn)
@@ -234,16 +234,16 @@ func (c *Client) eventHandler(evt interface{}) {
 		if c.ready.Swap(false) {
 			// Only log on transition from connected → disconnected (debounce)
 			c.disconnectAt.Store(time.Now().Unix())
-			fmt.Fprintf(os.Stderr, "whasapo: disconnected, reconnecting...\n")
+			fmt.Fprintf(os.Stderr, "wamcp: disconnected, reconnecting...\n")
 		}
 	case *events.LoggedOut:
 		c.ready.Store(false)
 		c.loggedOut.Store(true)
-		fmt.Fprintf(os.Stderr, "whasapo: session expired — run 'whasapo pair' to re-link\n")
+		fmt.Fprintf(os.Stderr, "wamcp: session expired — run 'wamcp pair' to re-link\n")
 	case *events.StreamReplaced:
 		c.ready.Store(false)
 		c.disconnectAt.Store(time.Now().Unix())
-		fmt.Fprintf(os.Stderr, "whasapo: connection replaced by another client\n")
+		fmt.Fprintf(os.Stderr, "wamcp: connection replaced by another client\n")
 	case *events.HistorySync:
 		c.handleHistorySync(v.Data)
 	case *events.Message:
@@ -344,7 +344,7 @@ func (c *Client) handleHistorySync(data *waHistorySync.HistorySync) {
 		}
 	}
 	if count > 0 {
-		fmt.Fprintf(os.Stderr, "whasapo: synced %d historical messages\n", count)
+		fmt.Fprintf(os.Stderr, "wamcp: synced %d historical messages\n", count)
 	}
 }
 
@@ -366,7 +366,7 @@ func (c *Client) storeMessage(msg StoredMessage) {
 		msg.Timestamp.Unix(), isFromMe, isGroup, msg.MediaType, msg.mediaProto,
 	)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "whasapo: failed to store message: %v\n", err)
+		fmt.Fprintf(os.Stderr, "wamcp: failed to store message: %v\n", err)
 	}
 }
 
@@ -739,7 +739,7 @@ func (c *Client) GetMessages(chatFilter, query string, limit int) []StoredMessag
 		msgs = append(msgs, m)
 	}
 	if err := rows.Err(); err != nil {
-		fmt.Fprintf(os.Stderr, "whasapo: error reading messages: %v\n", err)
+		fmt.Fprintf(os.Stderr, "wamcp: error reading messages: %v\n", err)
 	}
 	for i, j := 0, len(msgs)-1; i < j; i, j = i+1, j-1 {
 		msgs[i], msgs[j] = msgs[j], msgs[i]

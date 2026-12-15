@@ -1,6 +1,6 @@
-# Whasapo installer for Windows
+# whatsapp-mcp installer for Windows
 # Usage:
-#   irm https://raw.githubusercontent.com/toloco/whasapo/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/tsc-org/whatsapp-mcp/main/install.ps1 | iex
 #   .\install.ps1
 #   .\install.ps1 -Uninstall
 
@@ -9,21 +9,21 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Repo = "toloco/whasapo"
-$InstallDir = "$env:LOCALAPPDATA\whasapo"
-$Binary = "$InstallDir\whasapo.exe"
+$Repo = "tsc-org/whatsapp-mcp"
+$InstallDir = "$env:LOCALAPPDATA\wamcp"
+$Binary = "$InstallDir\wamcp.exe"
 $ConfigFile = "$env:APPDATA\Claude\claude_desktop_config.json"
 
 # --- Uninstall ---
 
 if ($Uninstall) {
-    Write-Host "=== Uninstalling Whasapo ===" -ForegroundColor Cyan
+    Write-Host "=== Uninstalling whatsapp-mcp ===" -ForegroundColor Cyan
     Write-Host ""
 
     if (Test-Path $InstallDir) {
         if (Test-Path "$InstallDir\session.db") {
             Write-Host "Backing up session..." -ForegroundColor Yellow
-            Copy-Item "$InstallDir\session.db" "$env:USERPROFILE\.whasapo.session.db.bak"
+            Copy-Item "$InstallDir\session.db" "$env:USERPROFILE\.wamcp.session.db.bak"
         }
         Remove-Item -Recurse -Force $InstallDir
         Write-Host "Removed $InstallDir" -ForegroundColor Green
@@ -58,7 +58,7 @@ if ($Uninstall) {
 
 # --- Install ---
 
-Write-Host "=== Whasapo Installer ===" -ForegroundColor Cyan
+Write-Host "=== whatsapp-mcp Installer ===" -ForegroundColor Cyan
 Write-Host "WhatsApp integration for Claude"
 Write-Host "  Platform: Windows (amd64)"
 Write-Host ""
@@ -78,22 +78,22 @@ try {
         exit 1
     }
 
-    $tempFile = "$env:TEMP\whasapo-download.zip"
+    $tempFile = "$env:TEMP\wamcp-download.zip"
     Write-Host "  Downloading from: $($asset.browser_download_url)"
     Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $tempFile
 
     Write-Host "  Extracting..."
-    Expand-Archive -Path $tempFile -DestinationPath "$env:TEMP\whasapo-extract" -Force
+    Expand-Archive -Path $tempFile -DestinationPath "$env:TEMP\wamcp-extract" -Force
 
-    if (Test-Path "$env:TEMP\whasapo-extract\whasapo.exe") {
-        Copy-Item "$env:TEMP\whasapo-extract\whasapo.exe" $Binary -Force
+    if (Test-Path "$env:TEMP\wamcp-extract\wamcp.exe") {
+        Copy-Item "$env:TEMP\wamcp-extract\wamcp.exe" $Binary -Force
     } else {
-        Write-Error "Archive doesn't contain whasapo.exe"
+        Write-Error "Archive doesn't contain wamcp.exe"
         exit 1
     }
 
     Remove-Item $tempFile -Force -ErrorAction SilentlyContinue
-    Remove-Item "$env:TEMP\whasapo-extract" -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item "$env:TEMP\wamcp-extract" -Recurse -Force -ErrorAction SilentlyContinue
 } catch {
     Write-Error "Download failed: $_"
     exit 1
@@ -161,8 +161,8 @@ Write-Host ""
 if (Test-Path "$InstallDir\session.db") {
     Write-Host "WhatsApp session found (already paired)." -ForegroundColor Cyan
     Write-Host ""
-    Write-Host "  To re-pair: whasapo pair"
-    Write-Host "  To check:   whasapo status"
+    Write-Host "  To re-pair: wamcp pair"
+    Write-Host "  To check:   wamcp status"
 } else {
     Write-Host "Linking your WhatsApp account..." -ForegroundColor Cyan
     Write-Host ""
@@ -174,7 +174,7 @@ if (Test-Path "$InstallDir\session.db") {
 
 Write-Host ""
 Write-Host "=========================================" -ForegroundColor Green
-Write-Host "  Whasapo installed successfully!" -ForegroundColor Green
+Write-Host "  whatsapp-mcp installed successfully!" -ForegroundColor Green
 Write-Host "=========================================" -ForegroundColor Green
 Write-Host ""
 Write-Host '  Restart the Claude desktop app, then try asking:'
@@ -183,7 +183,7 @@ Write-Host '    "Show me my recent WhatsApp messages"'
 Write-Host '    "Send a WhatsApp message to Mom saying hi"'
 Write-Host ""
 Write-Host "  Commands:"
-Write-Host "    whasapo status      Check connection"
-Write-Host "    whasapo pair        Re-link WhatsApp"
-Write-Host "    whasapo --help      All commands"
+Write-Host "    wamcp status      Check connection"
+Write-Host "    wamcp pair        Re-link WhatsApp"
+Write-Host "    wamcp --help      All commands"
 Write-Host ""
